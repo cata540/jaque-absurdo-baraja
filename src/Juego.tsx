@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, random} from 'remotion';
-import {Carambano, Casillas, Cielo, Clave, ESC, Esquirlas, Ficha as Chip, Rama, FRE, Escarcha, LIN, Losa, ORO, ORO2, PAR, PLOMO, Ply, Pz, ROJO, Txt, HIELO, AURORA, AURORA2, BRONCE, actualDe, dentro, fuera, pop, ramp, suave, tiembla} from './Comun';
+import {Carambano, Casillas, Cielo, CIN, Clave, ESC, Esquirlas, Ficha as Chip, Rama, FRE, Escarcha, GritoGrande, IconoPoder, LIN, Losa, ORO, ORO2, PAR, PLOMO, Ply, Pz, ROJO, Txt, HIELO, AURORA, AURORA2, BRONCE, TINTA, actualDe, dentro, fuera, pop, ramp, suave, tiembla} from './Comun';
 import {AYUDAS, INFO, ORDEN, etiqueta, previo} from './datos';
 
 /** esta tanda el tablero va a la IZQUIERDA y el panel a la DERECHA (al reves que en la suegra): nada de calcar la misma composicion video tras video */
@@ -117,7 +117,7 @@ const zoom = (t: number, c: Clave[]): React.CSSProperties => {
 const CAMARAS: Record<number, Clave[]> = {};
 const cam = (r: number) => (CAMARAS[r] ??= claves(r));
 
-const Efectos: React.FC<{t: number; u: Ply}> = ({t, u}) => {
+const Efectos: React.FC<{t: number; u: Ply; usos: number}> = ({t, u, usos}) => {
 	const d = centro(u.a), fin = u.t + u.dur, k = t - fin;
 	return (
 		<>
@@ -138,6 +138,13 @@ const Efectos: React.FC<{t: number; u: Ply}> = ({t, u}) => {
 				<Carambano x={d.x} y={d.y - 90 - ramp(t - u.t, 0.1, 0.6, 0, 40, fuera)} s={70} giro={ramp(t - u.t, 0.1, 1.0, 0, 90)} />
 			</>}
 			{u.suceso === 'revive' && t - u.t < 1.1 && Array.from({length: 8}).map((_, i) => <div key={i} style={{position: 'absolute', left: d.x + Math.cos(i) * 30, top: d.y - ramp(t - u.t, 0, 1.0, 0, 220 + i * 18, fuera), width: 14, height: 14, borderRadius: '50%', background: AURORA, opacity: ramp(t - u.t, 0, 1.0, 0.9, 0)}} />)}
+			{/* 12-dic: icono de poder dibujado ENCIMA de la casilla (como Peon Enmascarado marca las casillas
+			    afectadas con herraduras/remolinos), no solo un circulo generico. El ancla se queda mas tiempo
+			    marcada porque esa pieza no se vuelve a mover en toda la partida. */}
+			{u.suceso && t - u.t > 0.15 && t - u.t < (u.suceso === 'ancla' ? 4.5 : 2.4) && <IconoPoder suceso={u.suceso} x={d.x - C * 0.42} y={d.y - C * 0.42} s={C * 0.84} />}
+			{/* 12-dic: revelado por etapas (icono -> medio segundo despues, contador), para que el
+			    contenido cambie varias veces seguidas con la camara fija, como en la referencia. */}
+			{u.suceso && t - u.t > 0.55 && t - u.t < (u.suceso === 'ancla' ? 4.5 : 2.3) && <div style={{position: 'absolute', left: d.x + C * 0.3, top: d.y - C * 0.55, width: 54, height: 54, borderRadius: '50%', background: ORO, border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'sans-serif', fontWeight: 900, fontSize: 28, color: TINTA, scale: `${pop(t, u.t + 0.55)}`}}>{usos}</div>}
 			{u.comida !== null && <Esquirlas t={t} at={fin} x={d.x} y={d.y} r={210} col={u.blanca ? '#e8a15a' : PLOMO} />}
 			{u.mate && <Esquirlas t={t} at={fin} x={d.x} y={d.y} r={460} n={34} col={ORO2} />}
 			{u.jaque && !u.mate && k >= 0 && k < 1.1 && <Txt x={Math.min(900, Math.max(180, d.x))} y={Math.max(70, d.y - 110 - k * 30)} s={58} c={ROJO} centro borde={13} st={{opacity: ramp(k, 0.8, 1.1, 1, 0)}}>¡JAQUE!</Txt>}
@@ -177,17 +184,26 @@ const Tablilla: React.FC<{r: number; t: number}> = ({r, t}) => {
 				<div style={{position: 'absolute', left: 3, top: 3, width: Math.min(716, reciente ? 716 : 60 + e.usos * 40), height: 28, borderRadius: 14, background: reciente ? ROJO : HIELO}} />
 			</div>
 			<Txt x={X + 36} y={694} s={26} c={reciente ? ROJO : '#eaf6ff'} f={FRE} w={700} max={700}>{reciente ? grito![0] : 'sin saltar ahora mismo'}</Txt>
-			<Txt x={X + 36} y={770} s={30} c="#fff" f={FRE}>ventaja de material</Txt>
-			<Txt x={X + 36} y={806} s={100} c={material > 0 ? '#8fe7b0' : material < 0 ? '#ff8a90' : '#fff'}>{material > 0 ? `+${material}` : material}</Txt>
-			<Txt x={X + 36} y={928} s={24} c="#cfe9f2" f={FRE}>caídos del otro bando</Txt>
-			{e.bajas.filter((k) => k === k.toLowerCase()).slice(-5).map((k, i) => <Pz key={i} k={dibujo(k)} x={X + 26 + i * 74} y={956} s={78} />)}
-			<Txt x={X + 590} y={972} s={32} c="#fff" centro>JUGADA {Math.ceil(e.n / 2)}</Txt>
+			<Txt x={X + 36} y={770} s={28} c="#fff" f={FRE}>ventaja de material</Txt>
+			<Txt x={X + 36} y={800} s={64} c={material > 0 ? '#8fe7b0' : material < 0 ? '#ff8a90' : '#fff'}>{material > 0 ? `+${material}` : material}</Txt>
+			{/* 12-dic: Peon Enmascarado (visto fotograma a fotograma, 438K/257K vistas) tiene SIEMPRE una
+			    columna con "lo que ve Stockfish": un mini-tablero en vivo + barra de confianza, no solo
+			    texto. Antes aqui solo iban las ultimas piezas comidas; se sustituye por el mini-tablero real. */}
+			<Txt x={X + 120} y={878} s={22} c="#cfe9f2" f={FRE} centro>LO QUE VE LA MÁQUINA</Txt>
+			<Casillas x={X + 36} y={906} c={16} gris marco={false} />
+			{e.ps.filter((p) => p.fuera < 0).map((p) => { const q = xyq(p.q, X + 36, 906, 16); return <Pz key={p.id} k={maquina(p.tipo)} x={q.x - 2} y={q.y - 9} s={19} />; })}
+			<Txt x={X + 320} y={884} s={22} c="#cfe9f2" f={FRE} w={400} max={420}>confianza de la máquina</Txt>
+			<div style={{position: 'absolute', left: X + 320, top: 916, width: 400, height: 26, borderRadius: 13, background: '#13202c', border: '3px solid #2a2140', boxSizing: 'border-box'}}>
+				<div style={{position: 'absolute', left: 3, top: 3, width: Math.max(10, Math.min(394, 197 + material * 16)), height: 20, borderRadius: 10, background: material >= 0 ? '#8fe7b0' : '#ff8a90'}} />
+			</div>
+			<Txt x={X + 520} y={976} s={32} c="#fff" centro>JUGADA {Math.ceil(e.n / 2)}</Txt>
 		</>
 	);
 };
 
 export const Partida: React.FC<{r: number; t: number}> = ({r, t}) => {
 	const e = estado(r, t);
+	const I = INFO[r];
 	const g = PAR[r];
 	const u = e.ultima;
 	const finp = g.plies[g.plies.length - 1];
@@ -224,13 +240,13 @@ export const Partida: React.FC<{r: number; t: number}> = ({r, t}) => {
 						</React.Fragment>
 					);
 				})}
-				{u && <Efectos t={t} u={u} />}
+				{u && <Efectos t={t} u={u} usos={e.usos} />}
 			</div>
 			</div>
 			<Tablilla r={r} t={t} />
 			{/* ironia dramatica (9-dic, "mira la competencia"): un instante antes de cada poder, la maquina solo ve una pieza normal */}
 			{aviso && loQueVe(aviso.suceso) && <Losa t={t} at={aviso.t - 0.85} x={1357} y={aviso.a[1] > '5' ? 680 : 190} s={46} c="#cfd8e0">{loQueVe(aviso.suceso)}</Losa>}
-			{grito && u && t >= gat && t < gat + 1.4 && !u.mate && <Losa t={t} at={gat - 0.1} x={1357} y={u.a[1] > '5' ? 780 : 90} s={grito[0].length > 10 ? 54 : 110} c={grito[1]}>{grito[0]}</Losa>}
+			{grito && u && t >= gat && t < gat + 1.5 && !u.mate && <GritoGrande t={t} at={gat - 0.1} suceso={u.suceso} texto={grito[0]} c={grito[1]} />}
 			{mat > 0.05 && mat < 2.6 && <>
 				<Rama x={924} y={380} w={866} h={300} st={{scale: `${pop(t, finp.t + finp.dur + 0.05)}`, rotate: '-3deg'}}>
 					<Txt x={433} y={76} s={94} c="#fff" centro>JAQUE MATE</Txt>
@@ -238,6 +254,25 @@ export const Partida: React.FC<{r: number; t: number}> = ({r, t}) => {
 				</Rama>
 				{Array.from({length: 24}).map((_, i) => <div key={i} style={{position: 'absolute', left: random('lx' + i) * 1800 + 60, top: ((mat * (0.3 + random('ly' + i) * 0.35) + random('lz' + i)) % 1) * 1150 - 70, width: 30 + random('lw' + i) * 20, height: 30 + random('lw' + i) * 20, borderRadius: '50%', background: i % 2 ? HIELO : BRONCE, border: '4px solid #2a2140', rotate: `${mat * 200 + i * 40}deg`}} />)}
 			</>}
+			{/* 12-dic: tarjeta de "REPORTE" con cifras concretas (visto en Peon Enmascarado: cambiazos/damas
+			    chupadas/pasos prestados/dure X jugadas, con un sello estampado), no solo el marcador generico. */}
+			{mat > 1.3 && mat < 4.4 && (() => {
+				const comidas = e.bajas.filter((k) => k === k.toLowerCase()).length;
+				const jugadas = Math.ceil(e.n / 2);
+				return (
+					<Rama x={1300} y={160} w={560} h={430} r={26} st={{scale: `${pop(t, finp.t + finp.dur + 1.35)}`, rotate: '2deg'}}>
+						<Txt x={280} y={44} s={28} c={ORO} centro>REPORTE</Txt>
+						<Txt x={280} y={82} s={I.nombre.length > 14 ? 34 : 50} c="#fff" centro max={520}>{I.nombre}</Txt>
+						<Txt x={40} y={176} s={28} c="#cfe9f2" f={FRE}>poder usado</Txt>
+						<Txt x={520} y={176} s={34} c={ORO} centro>{e.usos}</Txt>
+						<Txt x={40} y={222} s={28} c="#cfe9f2" f={FRE}>piezas comidas</Txt>
+						<Txt x={520} y={222} s={34} c={ORO} centro>{comidas}</Txt>
+						<Txt x={40} y={268} s={28} c="#cfe9f2" f={FRE}>duró</Txt>
+						<Txt x={520} y={268} s={34} c={ORO} centro>{jugadas} jug.</Txt>
+						<div style={{position: 'absolute', left: 48, top: 330, width: 464, textAlign: 'center', fontSize: 44, fontWeight: 900, fontFamily: CIN, color: '#fff', border: `8px solid ${ORO}`, borderRadius: 14, background: 'rgba(200,138,0,.3)', rotate: '-6deg', scale: `${ramp(t, finp.t + finp.dur + 1.35, finp.t + finp.dur + 1.5, 2.2, 1, dentro)}`}}>GANADA</div>
+					</Rama>
+				);
+			})()}
 			{giro && t < giro.t + giro.f - giro.t + 0.2 && <>
 				<AbsoluteFill style={{background: '#0a1420', opacity: ramp(t, giro.t, giro.t + 0.4, 0, 0.88)}} />
 				<Pz k="wk" x={960 - 150} y={320} s={300} st={{filter: 'drop-shadow(0 0 40px #7fe0ff)', opacity: ramp(t, giro.t, giro.t + 0.4, 0, 1), scale: `${pop(t, giro.t)}`}} />

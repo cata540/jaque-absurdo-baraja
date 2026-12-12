@@ -218,6 +218,78 @@ export const Carambano: React.FC<{x: number; y: number; s: number; giro?: number
 	</svg>
 );
 
+/** 12-dic: el texto de cada poder ya NO usa siempre el mismo tratamiento grafico (visto en Peon
+ * Enmascarado: cada ronda cambia entre comic plano, cromatico/doble imagen vibrante, sello diagonal...).
+ * Elige el estilo segun el propio suceso, para que varie dentro del MISMO video, no solo entre videos. */
+export const GritoGrande: React.FC<{t: number; at: number; suceso: string; texto: string; c: string}> = ({t, at, suceso, texto, c}) => {
+	if (t < at) return null;
+	const k = ramp(t, at, at + 0.22, 0, 1, fuera);
+	const comun: React.CSSProperties = {position: 'absolute', left: 960, top: 500, translate: '-50% -50%', fontFamily: CIN, fontWeight: 900, whiteSpace: 'nowrap', textAlign: 'center'};
+	if (suceso === 'nudo') {
+		// cromatico/doble imagen vibrante (glitch), como "¡GUAJOLOTES!" de la competencia
+		const j = Math.sin(t * 40) * 6;
+		return (
+			<>
+				<div style={{...comun, fontSize: 128, color: '#ff4df0', opacity: 0.7 * k, translate: `calc(-50% + ${j}px) calc(-50% + 3px)`}}>{texto}</div>
+				<div style={{...comun, fontSize: 128, color: '#4de8ff', opacity: 0.7 * k, translate: `calc(-50% - ${j}px) calc(-50% - 3px)`}}>{texto}</div>
+				<div style={{...comun, fontSize: 128, color: '#fff', opacity: k, scale: `${1 + (1 - k) * 0.3}`}}>{texto}</div>
+			</>
+		);
+	}
+	if (suceso === 'polvora') {
+		// explosivo: entra enorme y se asienta, con sacudida
+		const s = ramp(t, at, at + 0.15, 1.7, 1, dentro) + Math.sin(Math.max(0, t - at - 0.15) * 30) * Math.max(0, 0.08 - (t - at - 0.15));
+		return <div style={{...comun, fontSize: 140, color: c, WebkitTextStroke: `14px ${TINTA}`, paintOrder: 'stroke fill', opacity: k, scale: `${s}`, rotate: '-4deg'}}>{texto}</div>;
+	}
+	if (suceso === 'ancla') {
+		// sello diagonal estampado, como las tarjetas de "REPORTE"
+		return <div style={{...comun, fontSize: 100, color: '#fff', background: c, padding: '14px 46px', borderRadius: 16, border: `8px solid ${TINTA}`, rotate: '-7deg', opacity: k, scale: `${ramp(t, at, at + 0.2, 1.6, 1, dentro)}`}}>{texto}</div>;
+	}
+	// resto (salva/revive): comic plano con contorno blanco grueso, como "¡Y SE CLAVAN!"
+	return <div style={{...comun, fontSize: 118, color: c, WebkitTextStroke: `11px #fff`, paintOrder: 'stroke fill', textShadow: `0 10px 0 ${TINTA}`, opacity: k, scale: `${1 + (1 - k) * 0.5}`}}>{texto}</div>;
+};
+
+/** 12-dic: iconos de poder dibujados ENCIMA del propio tablero (visto en Peon Enmascarado: herraduras/remolinos
+ * marcando la casilla afectada, no solo un circulo generico). Uno distinto por poder, mismo tamano de casilla. */
+export const IconoPoder: React.FC<{suceso: string; x: number; y: number; s: number}> = ({suceso, x, y, s}) => {
+	const cx = x + s / 2, cy = y + s / 2;
+	if (suceso === 'ancla') return (
+		<svg viewBox="0 0 100 100" width={s} height={s} style={{position: 'absolute', left: x, top: y, overflow: 'visible'}}>
+			<circle cx={50} cy={50} r={44} fill="rgba(42,33,64,.55)" stroke={BRONCE} strokeWidth={6} />
+			<path d="M50 20 V62 M38 32 H62 M50 62 C30 62 26 46 30 38 M50 62 C70 62 74 46 70 38" fill="none" stroke={BRONCE} strokeWidth={7} strokeLinecap="round" />
+			<circle cx={50} cy={24} r={7} fill="none" stroke={BRONCE} strokeWidth={6} />
+		</svg>
+	);
+	if (suceso === 'polvora') return (
+		<svg viewBox="0 0 100 100" width={s} height={s} style={{position: 'absolute', left: x, top: y, overflow: 'visible'}}>
+			<circle cx={50} cy={50} r={44} fill="rgba(90,20,10,.55)" stroke="#ff6a3a" strokeWidth={6} />
+			<rect x={34} y={38} width={32} height={34} rx={5} fill="none" stroke="#ff6a3a" strokeWidth={7} />
+			<path d="M34 50 H66 M40 32 Q50 18 60 32" fill="none" stroke="#ff6a3a" strokeWidth={7} strokeLinecap="round" />
+		</svg>
+	);
+	if (suceso === 'nudo') return (
+		<svg viewBox="0 0 100 100" width={s} height={s} style={{position: 'absolute', left: x, top: y, overflow: 'visible'}}>
+			<circle cx={50} cy={50} r={44} fill="rgba(20,50,60,.55)" stroke={HIELO} strokeWidth={6} />
+			<path d="M30 40 C30 25 70 25 70 40 C70 55 30 45 30 60 C30 75 70 75 70 60" fill="none" stroke={HIELO} strokeWidth={8} strokeLinecap="round" />
+		</svg>
+	);
+	if (suceso === 'salva') return (
+		<svg viewBox="0 0 100 100" width={s} height={s} style={{position: 'absolute', left: x, top: y, overflow: 'visible'}}>
+			<circle cx={50} cy={50} r={44} fill="rgba(60,30,80,.55)" stroke={AURORA2} strokeWidth={6} />
+			<path d="M50 22 C30 30 26 55 40 72 C46 64 50 58 50 58 C50 58 54 64 60 72 C74 55 70 30 50 22 Z" fill="none" stroke={AURORA2} strokeWidth={7} />
+		</svg>
+	);
+	if (suceso === 'revive') return (
+		<svg viewBox="0 0 100 100" width={s} height={s} style={{position: 'absolute', left: x, top: y, overflow: 'visible'}}>
+			<circle cx={50} cy={50} r={44} fill="rgba(60,50,10,.55)" stroke={ORO} strokeWidth={6} />
+			<rect x={30} y={44} width={40} height={30} rx={5} fill="none" stroke={ORO} strokeWidth={7} />
+			<path d="M30 44 V36 C30 26 70 26 70 36 V44" fill="none" stroke={ORO} strokeWidth={7} />
+			<circle cx={50} cy={58} r={6} fill={ORO} />
+		</svg>
+	);
+	return null;
+};
+
 /** esquirlas de hielo que se funden (particula generica nueva, sustituye a la lana) */
 export const Escarcha: React.FC<{t: number; at: number; x: number; y: number; col?: string}> = ({t, at, x, y, col = HIELO2}) => {
 	const k = (t - at) / 1.0;
