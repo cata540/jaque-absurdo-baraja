@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {Cielo, Chispero, Escarcha, HIELO, LIN, Losa, ORO, Pz, Txt, camara, densifica, dentro, pop, ramp} from './Comun';
+import {Cielo, Chispero, Escarcha, HIELO, LIN, Losa, ORO, Pz, Tablero3D, Txt, camara, densifica, dentro, pop, ramp} from './Comun';
 
 const CINCO = ['capitan', 'grumete', 'contramaestre', 'loro', 'cofre'] as const;
 
@@ -26,6 +26,9 @@ const Revelacion: React.FC<{t: number; L: number[]}> = ({t, L}) => {
 					{t >= a2 + 0.5 && t < titulo && <Losa t={t} at={a2 + 0.5} x={960} y={780} s={44} c={HIELO}>ESA DAMA ES EL REY, DISFRAZADO</Losa>}
 				</>}
 				{t >= titulo && <>
+					{/* 12-dic: tablero en perspectiva 3D de verdad detras de la presentacion (visto en Peon
+					    Enmascarado), sustituye el cielo plano liso durante este reparto. */}
+					<Tablero3D x={0} y={420} w={1920} h={660} />
 					<Losa t={t} at={titulo + 0.1} x={960} y={90} s={62} c="#fff">MIS PIEZAS SON PIRATAS FANTASMA</Losa>
 					{CINCO.map((k, i) => { const at = titulo + 0.5 + i * 0.22; const x = 220 + i * 320; return (
 						<React.Fragment key={k}>

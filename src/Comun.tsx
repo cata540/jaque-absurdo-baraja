@@ -122,6 +122,19 @@ export const Cielo: React.FC<{t: number}> = ({t}) => (
 	</AbsoluteFill>
 );
 
+/** 12-dic: tablero en perspectiva 3D de verdad (vista baja, casillas que huyen hacia el horizonte,
+ * luces de borde de color), para los planos de gancho/presentacion -- visto en Peon Enmascarado
+ * (sus intros usan esto, no el plano cenital plano que usamos en el juego). CSS puro (conic-gradient
+ * en damero + perspective/rotateX), nada de libreria 3D nueva. */
+export const Tablero3D: React.FC<{x: number; y: number; w: number; h: number; colA?: string; colB?: string; luzI?: string; luzD?: string}> = ({x, y, w, h, colA = '#e0624a', colB = '#fff0d2', luzI = '#ff5a5f', luzD = '#7effc0'}) => (
+	<div style={{position: 'absolute', left: x, top: y, width: w, height: h, overflow: 'hidden', perspective: 900}}>
+		<div style={{position: 'absolute', left: '50%', bottom: 0, width: w * 1.6, height: h * 2.6, transform: 'translateX(-50%) rotateX(63deg)', transformOrigin: 'bottom center', backgroundImage: `conic-gradient(${colA} 90deg, ${colB} 90deg 180deg, ${colA} 180deg 270deg, ${colB} 270deg)`, backgroundSize: '160px 160px', boxShadow: `inset 0 0 0 6px ${TINTA}` }} />
+		<div style={{position: 'absolute', left: 0, top: 0, width: w * 0.08, height: h, background: `linear-gradient(90deg, ${luzI}, transparent)`, opacity: 0.55}} />
+		<div style={{position: 'absolute', right: 0, top: 0, width: w * 0.08, height: h, background: `linear-gradient(-90deg, ${luzD}, transparent)`, opacity: 0.55}} />
+		<div style={{position: 'absolute', left: 0, top: 0, width: w, height: h, background: 'linear-gradient(to bottom, rgba(10,5,15,.0) 55%, rgba(10,5,15,.85) 100%)'}} />
+	</div>
+);
+
 /** casillas coral y crema (siempre las mismas) */
 export const Casillas: React.FC<{x: number; y: number; c: number; n?: number; m?: number; gris?: boolean; marco?: boolean}> = ({x, y, c, n = 8, m = 8, gris, marco = true}) => (
 	<>
