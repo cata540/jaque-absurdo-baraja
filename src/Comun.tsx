@@ -95,16 +95,22 @@ export const Pz: React.FC<{k: string; x: number; y: number; s: number; st?: Reac
  * sobre la silueta) solo en los planos grandes donde el detalle importa, igual que se hizo hoy en
  * el video de los dioses nordicos. */
 const ILUSTRA: Record<string, string> = {capitan: 'capitan', grumete: 'grumete', contramaestre: 'contramaestre', loro: 'loro', cofre: 'cofre'};
-export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; st?: React.CSSProperties}> = ({k, x, y, s, st}) => {
+export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; st?: React.CSSProperties; video?: boolean}> = ({k, x, y, s, st, video = true}) => {
 	const f = ILUSTRA[k];
 	if (!f) return <Pz k={k} x={x} y={y} s={s} st={st} />;
 	return (
 		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, borderRadius: '50%', overflow: 'hidden', border: `6px solid ${BRONCE}`, boxShadow: `0 0 50px ${BRONCE}99, inset 0 0 40px rgba(20,10,5,.6)`, background: '#1a0f08', ...st}}>
-			{/* 12-dic: el personaje ya se anima de verdad (ojo que parpadea, chispas, humo) -- video
-			    generado en Flow a partir de la misma ilustracion, en bucle silencioso (8s = 240 fotogramas a 30fps). */}
-			<Loop durationInFrames={240}>
-				<OffthreadVideo src={staticFile(`images/piratas/${f}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
-			</Loop>
+			{/* 12-dic: el video (personaje animado de verdad) solo en los momentos de revelacion cortos
+			    (Ficha/Intro/Victoria); el retrato FIJO del panel lateral (horas de pantalla durante toda
+			    la partida) usa imagen estatica, porque decodificar video en bucle fotograma a fotograma
+			    durante minutos seguidos disparo el tiempo de render de GitHub Actions por encima de 1h. */}
+			{video ? (
+				<Loop durationInFrames={240}>
+					<OffthreadVideo src={staticFile(`images/piratas/${f}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
+				</Loop>
+			) : (
+				<Img src={staticFile(`images/piratas/${f}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
+			)}
 		</div>
 	);
 };
