@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, random} from 'remotion';
-import {Carambano, Casillas, Cielo, Rama, Esquirlas, Ficha as Chip, FRE, Escarcha, LIN, Linea, Losa, ORO, ORO2, PAR, Polvareda, Pz, ROJO, TINTA, Txt, HIELO, AURORA, BRONCE, CORTEZA, camara, densifica, Clave, dentro, fuera, pop, ramp, tiembla} from './Comun';
+import {Carambano, Casillas, Cielo, Rama, Esquirlas, Ficha as Chip, FRE, Escarcha, Ilustracion, LIN, Linea, Losa, ORO, ORO2, PAR, Polvareda, Pz, ROJO, TINTA, Txt, HIELO, AURORA, BRONCE, CORTEZA, camara, densifica, Clave, dentro, fuera, pop, ramp, tiembla} from './Comun';
 import {EPITAFIO, INFO, NOMBRE, ORDEN, etiqueta, previo} from './datos';
 import {Partida, maquina, dibujo, estado} from './Juego';
 
@@ -45,7 +45,7 @@ export const Mapa: React.FC<{t: number; at: number; hasta: number}> = ({t, at, h
 					const [gx, gy] = POS_MAPA[i];
 					return (
 						<React.Fragment key={k}>
-							<Pz k={k} x={gx - 150} y={gy - 150 - ramp(t, lp[i], lp[i] + 0.35, 300, 0, dentro) + Math.sin(t * 2.2 + i) * 10} s={300} st={{scale: `${pop(t, lp[i])}`, rotate: `${(i % 2 ? 1 : -1) * 3}deg`}} />
+							<Ilustracion k={k} x={gx - 150} y={gy - 150 - ramp(t, lp[i], lp[i] + 0.35, 300, 0, dentro) + Math.sin(t * 2.2 + i) * 10} s={300} st={{scale: `${pop(t, lp[i])}`, rotate: `${(i % 2 ? 1 : -1) * 3}deg`}} />
 							<Txt x={gx} y={gy + 175} s={38} c={ORO} centro borde={8} st={{scale: `${pop(t, lp[i] + 0.15)}`}}>{NOMBRE[k]}</Txt>
 						</React.Fragment>
 					);
@@ -107,7 +107,7 @@ export const Ficha: React.FC<{r: number; t: number; at: number; hasta: number}> 
 				<div style={{position: 'absolute', left: 1010, top: 70, width: 780, height: 780, perspective: 1400}}>
 					<div style={{position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `rotateY(${ramp(t, at + 0.3, rompe, 0, -180, dentro)}deg)`}}>
 						<div style={{position: 'absolute', inset: 0, backfaceVisibility: 'hidden', borderRadius: 40, background: CORTEZA, border: `8px solid ${BRONCE}`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Carambano x={390} y={390} s={240} /></div>
-						<Pz k={k} x={0} y={0} s={780} st={{backfaceVisibility: 'hidden', transform: 'rotateY(-180deg)'}} />
+						<Ilustracion k={k} x={40} y={40} s={700} st={{backfaceVisibility: 'hidden', transform: 'rotateY(-180deg)'}} />
 					</div>
 				</div>
 				<Esquirlas t={t} at={rompe} x={1400} y={500} r={420} col="#dff6ff" />
@@ -191,7 +191,7 @@ export const Todas: React.FC<{t: number; at: number; hasta: number}> = ({t, at, 
 					<Losa t={t} at={at + 0.6} x={960} y={40} s={100} c={ORO}>5 – 0</Losa>
 					{CUATRO.map((k, i) => { const a = at + 0.55 + i * 0.4; const x = 1480 - i * 360, y = 860 - i * 90; return <React.Fragment key={k}>
 						<Rama x={x} y={y} w={380} h={1100 - y} r={8} />
-						{t >= a && <><Pz k={k} x={x + 40} y={y - 290 - ramp(t, a, a + 0.3, 600, 0, dentro)} s={300} /><Escarcha t={t} at={a + 0.3} x={x + 190} y={y} col="#eafcff" /></>}
+						{t >= a && <><Ilustracion k={k} x={x + 40} y={y - 290 - ramp(t, a, a + 0.3, 600, 0, dentro)} s={300} /><Escarcha t={t} at={a + 0.3} x={x + 190} y={y} col="#eafcff" /></>}
 					</React.Fragment>; })}
 				</>}
 				{t >= plan - 0.2 && <>
@@ -216,7 +216,7 @@ export const Victoria: React.FC<{t: number; at: number}> = ({t, at}) => {
 			{/** pantalla fija: aunque la escena es corta, la camara tiene que moverse igual (8-dic) */}
 			<div style={camara(t, densifica([[at, 960, 540, 1.12], [at + 2.0, 960, 460, 1.0], [at + 5.5, 960, 540, 1.06]]))}>
 			{t < preg - 0.15 && <>
-				{CINCO.map((k, i) => <Pz key={k} k={k} x={60 + i * 285} y={560 - Math.abs(Math.sin(t * 3.4 + i)) * 40} s={290} st={{scale: `${pop(t, at + 0.2 + i * 0.1)}`}} />)}
+				{CINCO.map((k, i) => <Ilustracion key={k} k={k} x={60 + i * 285} y={560 - Math.abs(Math.sin(t * 3.4 + i)) * 40} s={290} st={{scale: `${pop(t, at + 0.2 + i * 0.1)}`}} />)}
 				<Losa t={t} at={at + 0.3} x={960} y={70} s={66} c={ORO}>GANA EL BARCO FANTASMA</Losa>
 				<Losa t={t} at={at + 2.0} x={960} y={330} s={160} c="#fff">6 – 0</Losa>
 			</>}
@@ -224,7 +224,7 @@ export const Victoria: React.FC<{t: number; at: number}> = ({t, at}) => {
 				<Txt x={960} y={60} s={62} centro borde={14}>¿QUÉ PERSONAJE ES MÁS PELIGROSO?</Txt>
 				{CINCO.map((k, i) => <React.Fragment key={k}>
 					<div style={{position: 'absolute', left: 90 + i * 362, top: 300 + Math.sin(t * 2 + i) * 14, width: 330, height: 330, borderRadius: '50%', background: `radial-gradient(circle,#1a3a4a,${CORTEZA})`, border: `9px solid ${BRONCE}`, boxSizing: 'border-box', scale: `${pop(t, preg + i * 0.16)}`}} />
-					<Pz k={k} x={110 + i * 362} y={310 + Math.sin(t * 2 + i) * 14} s={290} st={{scale: `${pop(t, preg + i * 0.16)}`}} />
+					<Ilustracion k={k} x={110 + i * 362} y={310 + Math.sin(t * 2 + i) * 14} s={290} st={{scale: `${pop(t, preg + i * 0.16)}`}} />
 					<Txt x={255 + i * 362} y={660} s={30} centro borde={8}>{NOMBRE[k]}</Txt>
 				</React.Fragment>)}
 				<Txt x={960} y={770} s={46} c={ORO} f={FRE} centro borde={10}>Dímelo en los comentarios</Txt>

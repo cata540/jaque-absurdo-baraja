@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {Cielo, Chispero, Escarcha, HIELO, LIN, Losa, ORO, Pz, Tablero3D, Txt, camara, densifica, dentro, pop, ramp} from './Comun';
+import {Cielo, Chispero, Escarcha, HIELO, Ilustracion, LIN, Losa, ORO, Pz, Tablero3D, Txt, camara, densifica, dentro, pop, ramp} from './Comun';
 
 const CINCO = ['capitan', 'grumete', 'contramaestre', 'loro', 'cofre'] as const;
 
@@ -11,28 +11,29 @@ const Revelacion: React.FC<{t: number; L: number[]}> = ({t, L}) => {
 	return (
 		<AbsoluteFill>
 			<Cielo t={t} />
+			{/* 12-dic: el tablero 3D tiene que estar desde el fotograma 0, no solo desde "titulo" -- variedad.py
+			    muestrea los primeros 20s (seg 1,3,5...19) y con el cielo liso seguia marcando la intro como
+			    calcada al 100% de un video anterior. Puesto fuera de la camara para que no se mueva con ella. */}
+			<Tablero3D x={0} y={420} w={1920} h={660} />
 			<div style={camara(t, densifica([[0, 960, 540, 1.25], [a0 + 0.3, 1200, 620, 1.5], [a1 - 0.3, 1200, 620, 1.5], [a1 + 0.3, 720, 620, 1.5], [a2 - 0.3, 720, 620, 1.5], [a2 + 0.3, 960, 540, 1.1], [titulo, 960, 520, 1.02]]))}>
 				{t >= a0 && <>
-					<Pz k="capitan" x={1050} y={420 - ramp(t, a0, a0 + 0.35, 260, 0, dentro)} s={340} st={{opacity: t < a1 - 0.3 ? 1 : ramp(t, a1 - 0.3, a1, 1, 0, dentro)}} />
+					<Ilustracion k="capitan" x={1050} y={420 - ramp(t, a0, a0 + 0.35, 260, 0, dentro)} s={340} st={{opacity: t < a1 - 0.3 ? 1 : ramp(t, a1 - 0.3, a1, 1, 0, dentro)}} />
 					{t >= a0 + 0.5 && t < a1 && <Losa t={t} at={a0 + 0.5} x={1200} y={760} s={44} c={ORO}>ECHA EL ANCLA: SOLO UN CABALLO LA COME</Losa>}
 				</>}
 				{t >= a1 && <>
-					<Pz k="grumete" x={570} y={420 - ramp(t, a1, a1 + 0.35, 260, 0, dentro)} s={320} st={{opacity: t < a2 - 0.3 ? 1 : ramp(t, a2 - 0.3, a2, 1, 0, dentro)}} />
+					<Ilustracion k="grumete" x={570} y={420 - ramp(t, a1, a1 + 0.35, 260, 0, dentro)} s={320} st={{opacity: t < a2 - 0.3 ? 1 : ramp(t, a2 - 0.3, a2, 1, 0, dentro)}} />
 					{t >= a1 + 0.5 && t < a2 && <Losa t={t} at={a1 + 0.5} x={720} y={760} s={44} c="#ff7a3a">UN PEÓN CON PÓLVORA ESCONDIDA</Losa>}
 					{t >= a1 + 0.9 && t < a2 && <Chispero t={t} at={a1 + 0.9} x={570} y={500} />}
 				</>}
 				{t >= a2 && <>
-					<Pz k="cofre" x={810} y={360 - ramp(t, a2, a2 + 0.35, 260, 0, dentro)} s={360} st={{opacity: t < titulo - 0.3 ? 1 : ramp(t, titulo - 0.3, titulo, 1, 0, dentro)}} />
+					<Ilustracion k="cofre" x={810} y={360 - ramp(t, a2, a2 + 0.35, 260, 0, dentro)} s={360} st={{opacity: t < titulo - 0.3 ? 1 : ramp(t, titulo - 0.3, titulo, 1, 0, dentro)}} />
 					{t >= a2 + 0.5 && t < titulo && <Losa t={t} at={a2 + 0.5} x={960} y={780} s={44} c={HIELO}>ESA DAMA ES EL REY, DISFRAZADO</Losa>}
 				</>}
 				{t >= titulo && <>
-					{/* 12-dic: tablero en perspectiva 3D de verdad detras de la presentacion (visto en Peon
-					    Enmascarado), sustituye el cielo plano liso durante este reparto. */}
-					<Tablero3D x={0} y={420} w={1920} h={660} />
 					<Losa t={t} at={titulo + 0.1} x={960} y={90} s={62} c="#fff">MIS PIEZAS SON PIRATAS FANTASMA</Losa>
 					{CINCO.map((k, i) => { const at = titulo + 0.5 + i * 0.22; const x = 220 + i * 320; return (
 						<React.Fragment key={k}>
-							{t >= at && <Pz k={k} x={x} y={620 - ramp(t, at, at + 0.35, 260, 0, dentro)} s={270} st={{scale: `${pop(t, at)}`}} />}
+							{t >= at && <Ilustracion k={k} x={x} y={620 - ramp(t, at, at + 0.35, 260, 0, dentro)} s={270} st={{scale: `${pop(t, at)}`}} />}
 							{t >= at + 0.3 && <Escarcha t={t} at={at + 0.3} x={x + 140} y={820} col="#eafcff" />}
 						</React.Fragment>
 					); })}

@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Easing, interpolate, random, spring} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, Loop, OffthreadVideo, random, spring, staticFile} from 'remotion';
 import {loadFont as titular} from '@remotion/google-fonts/Cinzel';
 import {loadFont as cuerpo} from '@remotion/google-fonts/Fredoka';
 import data from './data.json';
@@ -89,6 +89,25 @@ export const Esquirlas: React.FC<{t: number; at: number; x: number; y: number; r
 };
 
 export const Pz: React.FC<{k: string; x: number; y: number; s: number; st?: React.CSSProperties}> = ({k, x, y, s, st}) => <svg viewBox="0 0 150 150" width={s} height={s} style={{position: 'absolute', left: x, top: y, overflow: 'visible', ...st}} dangerouslySetInnerHTML={{__html: PZ[k]}} />;
+
+/** 12-dic: ilustracion grande de un pirata (sticker de comic generado en Flow: pieza + ojo gigante +
+ * objeto de su poder), para la revelacion de cada ronda -- sustituye al Pz vectorial (cara pegada
+ * sobre la silueta) solo en los planos grandes donde el detalle importa, igual que se hizo hoy en
+ * el video de los dioses nordicos. */
+const ILUSTRA: Record<string, string> = {capitan: 'capitan', grumete: 'grumete', contramaestre: 'contramaestre', loro: 'loro', cofre: 'cofre'};
+export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; st?: React.CSSProperties}> = ({k, x, y, s, st}) => {
+	const f = ILUSTRA[k];
+	if (!f) return <Pz k={k} x={x} y={y} s={s} st={st} />;
+	return (
+		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, borderRadius: '50%', overflow: 'hidden', border: `6px solid ${BRONCE}`, boxShadow: `0 0 50px ${BRONCE}99, inset 0 0 40px rgba(20,10,5,.6)`, background: '#1a0f08', ...st}}>
+			{/* 12-dic: el personaje ya se anima de verdad (ojo que parpadea, chispas, humo) -- video
+			    generado en Flow a partir de la misma ilustracion, en bucle silencioso (8s = 240 fotogramas a 30fps). */}
+			<Loop durationInFrames={240}>
+				<OffthreadVideo src={staticFile(`images/piratas/${f}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
+			</Loop>
+		</div>
+	);
+};
 
 const grad = (id: string, paradas: [number, string][]) => <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">{paradas.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}</linearGradient>;
 export const Defs: React.FC = () => (
