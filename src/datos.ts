@@ -1,23 +1,23 @@
-export const AYUDAS: Record<string, string> = {N: 'capitan', P: 'grumete', C: 'contramaestre', A: 'loro', T: 'cofre'};
+export const AYUDAS: Record<string, string> = {N: 'as', P: 'sota', C: 'caballero', A: 'reina', T: 'comodin'};
 export const ORDEN = [1, 2, 3, 4, 5, 6];
 export type Info = {nombre: string; personajes: string[]; corto: string; marcador: [number, number]};
 export const INFO: Record<number, Info> = {
-	1: {nombre: 'CAPITAN ANCORA', personajes: ['capitan'], corto: 'Al comer echa el ancla: intocable salvo por un caballo, pero no vuelve a moverse', marcador: [1, 0]},
-	2: {nombre: 'GRUMETE POLVORA', personajes: ['grumete'], corto: 'Al comer estalla y arrasa alrededor; luego queda aturdido un turno', marcador: [2, 0]},
-	3: {nombre: 'CONTRAMAESTRE NUDOS', personajes: ['contramaestre'], corto: 'Ata con un cabo 3 turnos; solo un nudo activo a la vez', marcador: [3, 0]},
-	4: {nombre: 'LORO AUGUR', personajes: ['loro'], corto: 'Salva una pieza en peligro una vez por partida; luego queda aturdido', marcador: [4, 0]},
-	5: {nombre: 'EL COFRE', personajes: ['cofre'], corto: 'Revive hasta 2 piezas caídas; ese turno no ataca', marcador: [5, 0]},
-	6: {nombre: 'EL ASALTO FINAL', personajes: ['capitan', 'grumete', 'contramaestre', 'loro', 'cofre'], corto: '', marcador: [6, 0]},
+	1: {nombre: 'AS DE ESPADAS', personajes: ['as'], corto: 'Al comer se planta en esa casilla: intocable salvo por un caballo, pero no vuelve a moverse', marcador: [1, 0]},
+	2: {nombre: 'SOTA DE OROS', personajes: ['sota'], corto: 'Al comer estalla un farol y arrasa alrededor; luego queda aturdida un turno', marcador: [2, 0]},
+	3: {nombre: 'CABALLERO DE BASTOS', personajes: ['caballero'], corto: 'Apuesta un envite 3 turnos; solo un envite activo a la vez', marcador: [2, 1]},
+	4: {nombre: 'REINA DE COPAS', personajes: ['reina'], corto: 'Se juega el todo por una pieza en peligro una vez por partida; luego queda aturdida', marcador: [3, 1]},
+	5: {nombre: 'EL COMODIN', personajes: ['comodin'], corto: 'Reparte otra vez: revive hasta 2 piezas caídas; ese turno no ataca', marcador: [3, 2]},
+	6: {nombre: 'LA BARAJA ENTERA', personajes: ['as', 'sota', 'caballero', 'reina', 'comodin'], corto: '', marcador: [4, 2]},
 };
-export const NOMBRE: Record<string, string> = {capitan: 'CAPITAN ANCORA', grumete: 'GRUMETE POLVORA', contramaestre: 'CONTRAMAESTRE NUDOS', loro: 'LORO AUGUR', cofre: 'EL COFRE'};
+export const NOMBRE: Record<string, string> = {as: 'AS DE ESPADAS', sota: 'SOTA DE OROS', caballero: 'CABALLERO DE BASTOS', reina: 'REINA DE COPAS', comodin: 'EL COMODÍN'};
 /** epitafio de una frase (usuario, 9-dic: "mira la competencia" -- Peon Enmascarado/Gambito Loco cierran
  * cada ronda con una frase corta tipo "Jaula uno. Extinto." en vez de una pantalla de resultado aparte). */
 export const EPITAFIO: Record<number, string> = {
-	1: 'El ancla, echada. El capitán no vuelve a moverse jamás.',
-	2: 'La pólvora, gastada. El grumete, aturdido en su propio humo.',
-	3: 'El nudo, deshecho. Otro cabo al agua.',
-	4: 'El loro avisó una vez. No hubo una segunda.',
-	5: 'El cofre, cerrado otra vez. El tesoro, a salvo.',
+	1: 'El As, plantado. No se vuelve a mover jamás.',
+	2: 'El farol, reventado. La Sota, aturdida en su propio humo.',
+	3: 'El envite, deshecho. Otra carta atada.',
+	4: 'La Reina se jugó el todo. No hubo una segunda vez.',
+	5: 'El Comodín reparte otra vez. La baraja, completa.',
 };
-export const etiqueta = (r: number) => (r <= 5 ? ['PRIMER', 'SEGUNDO', 'TERCER', 'CUARTO', 'QUINTO'][r - 1] + ' PIRATA' : 'EL ASALTO FINAL');
+export const etiqueta = (r: number) => (r <= 5 ? ['PRIMERA', 'SEGUNDA', 'TERCERA', 'CUARTA', 'QUINTA'][r - 1] + ' CARTA' : 'EL ASALTO FINAL');
 export const previo = (r: number): [number, number] => { const i = ORDEN.indexOf(r); return i > 0 ? INFO[ORDEN[i - 1]].marcador : [0, 0]; };

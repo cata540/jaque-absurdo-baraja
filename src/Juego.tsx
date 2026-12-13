@@ -167,7 +167,7 @@ const Tablilla: React.FC<{r: number; t: number}> = ({r, t}) => {
 		<>
 			<Rama x={X} y={36} w={794} h={1008} r={30} />
 			{[0, 1].map((l) => <React.Fragment key={l}>
-				<Txt x={X + 200 + l * 394} y={82} s={34} c="#fff" centro>{l ? 'MÁQUINA' : 'PIRATAS'}</Txt>
+				<Txt x={X + 200 + l * 394} y={82} s={34} c="#fff" centro>{l ? 'MÁQUINA' : 'BARAJA'}</Txt>
 				{Array.from({length: 6}).map((_, i) => <Chip key={i} x={X + 36 + l * 394 + i * 56} y={122} s={54} c={i < marc[l] ? (l ? '#c23a4a' : ORO) : 'rgba(255,255,255,.22)'} st={{scale: i === marc[l] - 1 && acabo ? `${1 + Math.sin(Math.min(1, (t - fin.t - fin.dur - 0.5) * 2) * Math.PI) * 0.8}` : '1'}} />)}
 			</React.Fragment>)}
 			<div style={{position: 'absolute', left: X + 24, top: 198, width: 746, height: 5, background: ORO2}} />
@@ -253,7 +253,7 @@ export const Partida: React.FC<{r: number; t: number}> = ({r, t}) => {
 			{mat > 0.05 && mat < 2.6 && <>
 				<Rama x={924} y={380} w={866} h={300} st={{scale: `${pop(t, finp.t + finp.dur + 0.05)}`, rotate: '-3deg'}}>
 					<Txt x={433} y={76} s={94} c="#fff" centro>JAQUE MATE</Txt>
-					<Txt x={433} y={196} s={38} c={ORO} f={FRE} centro>los piratas fantasma ganan la manga</Txt>
+					<Txt x={433} y={196} s={38} c={ORO} f={FRE} centro>la baraja maldita gana la manga</Txt>
 				</Rama>
 				{Array.from({length: 24}).map((_, i) => <div key={i} style={{position: 'absolute', left: random('lx' + i) * 1800 + 60, top: ((mat * (0.3 + random('ly' + i) * 0.35) + random('lz' + i)) % 1) * 1150 - 70, width: 30 + random('lw' + i) * 20, height: 30 + random('lw' + i) * 20, borderRadius: '50%', background: i % 2 ? HIELO : BRONCE, border: '4px solid #2a2140', rotate: `${mat * 200 + i * 40}deg`}} />)}
 			</>}

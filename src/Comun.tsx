@@ -94,23 +94,29 @@ export const Pz: React.FC<{k: string; x: number; y: number; s: number; st?: Reac
  * objeto de su poder), para la revelacion de cada ronda -- sustituye al Pz vectorial (cara pegada
  * sobre la silueta) solo en los planos grandes donde el detalle importa, igual que se hizo hoy en
  * el video de los dioses nordicos. */
-const ILUSTRA: Record<string, string> = {capitan: 'capitan', grumete: 'grumete', contramaestre: 'contramaestre', loro: 'loro', cofre: 'cofre'};
-export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; st?: React.CSSProperties; video?: boolean}> = ({k, x, y, s, st, video = true}) => {
+const ILUSTRA: Record<string, string> = {as: 'as', sota: 'sota', caballero: 'caballero', reina: 'reina', comodin: 'comodin'};
+export const Ilustracion: React.FC<{k: string; x: number; y: number; s: number; st?: React.CSSProperties; video?: boolean; marco?: boolean}> = ({k, x, y, s, st, video = true, marco = true}) => {
 	const f = ILUSTRA[k];
 	if (!f) return <Pz k={k} x={x} y={y} s={s} st={st} />;
+	/* 13-dic: "los personajes en el circulo redondo eso no sirve, no se ven bien" (queja real del usuario) --
+	   marco=false quita el circulo bronce de las revelaciones grandes (Intro/Victoria) y deja el personaje
+	   grande, sin marco, con solo una viñeta suave que se funde en el fondo -- el circulo bronce se queda
+	   SOLO en el retrato pequeño y fijo del panel lateral durante la partida, donde sí funciona como icono. */
+	const contenido = video ? (
+		<Loop durationInFrames={240}>
+			<OffthreadVideo src={staticFile(`images/baraja/${f}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
+		</Loop>
+	) : (
+		<Img src={staticFile(`images/baraja/${f}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
+	);
+	if (!marco) return (
+		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, borderRadius: 28, overflow: 'hidden', boxShadow: `0 0 90px rgba(0,0,0,.55)`, WebkitMaskImage: 'radial-gradient(circle, #000 72%, transparent 100%)', maskImage: 'radial-gradient(circle, #000 72%, transparent 100%)', ...st}}>
+			{contenido}
+		</div>
+	);
 	return (
 		<div style={{position: 'absolute', left: x, top: y, width: s, height: s, borderRadius: '50%', overflow: 'hidden', border: `6px solid ${BRONCE}`, boxShadow: `0 0 50px ${BRONCE}99, inset 0 0 40px rgba(20,10,5,.6)`, background: '#1a0f08', ...st}}>
-			{/* 12-dic: el video (personaje animado de verdad) solo en los momentos de revelacion cortos
-			    (Ficha/Intro/Victoria); el retrato FIJO del panel lateral (horas de pantalla durante toda
-			    la partida) usa imagen estatica, porque decodificar video en bucle fotograma a fotograma
-			    durante minutos seguidos disparo el tiempo de render de GitHub Actions por encima de 1h. */}
-			{video ? (
-				<Loop durationInFrames={240}>
-					<OffthreadVideo src={staticFile(`images/piratas/${f}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
-				</Loop>
-			) : (
-				<Img src={staticFile(`images/piratas/${f}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%', scale: '1.3'}} />
-			)}
+			{contenido}
 		</div>
 	);
 };

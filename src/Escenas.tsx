@@ -20,7 +20,7 @@ const Plan: React.FC<{t: number; at: number; x: number; y: number; w: number; h:
 };
 
 // ---------- mapa de reglas: las lee la ronda -1 ----------
-const PIRATAS_MAPA = ['capitan', 'grumete', 'contramaestre', 'loro'] as const;
+const CARTAS_MAPA = ['as', 'sota', 'caballero', 'reina'] as const;
 const POS_MAPA: [number, number][] = [[460, 540], [1460, 540], [460, 880], [1460, 880]];
 export const Mapa: React.FC<{t: number; at: number; hasta: number}> = ({t, at, hasta}) => {
 	/** la ronda -1 narra UN pirata por frase (7 lineas: intro, 4 piratas, quinto tapado, el rey de verdad), no 3 marcadores
@@ -38,9 +38,9 @@ export const Mapa: React.FC<{t: number; at: number; hasta: number}> = ({t, at, h
 		<AbsoluteFill>
 			<Cielo t={t} />
 			<div style={camara(t, densifica(claves))}>
-				<Txt x={960} y={60} s={78} centro borde={14}>LA TRIPULACIÓN DE HOY</Txt>
-				{t >= l0 && <Losa t={t} at={l0} x={960} y={300} s={46} c="#fff">CUATRO PIRATAS FANTASMA, Y UN QUINTO QUE NO SE NOMBRA</Losa>}
-				{PIRATAS_MAPA.map((k, i) => {
+				<Txt x={960} y={60} s={78} centro borde={14}>LA BARAJA DE HOY</Txt>
+				{t >= l0 && <Losa t={t} at={l0} x={960} y={300} s={46} c="#fff">CUATRO CARTAS MALDITAS, Y UNA QUINTA QUE NO SE NOMBRA</Losa>}
+				{CARTAS_MAPA.map((k, i) => {
 					if (t < lp[i]) return null;
 					const [gx, gy] = POS_MAPA[i];
 					return (
@@ -51,7 +51,7 @@ export const Mapa: React.FC<{t: number; at: number; hasta: number}> = ({t, at, h
 					);
 				})}
 				{t >= l0 + 0.6 && Array.from({length: 10}).map((_, i) => <Carambano key={i} x={120 + (i * 173) % 1800} y={((t * 40 + i * 97) % 1150) - 40} s={34} giro={t * 25 + i * 20} />)}
-				{t >= l5 && <Losa t={t} at={l5} x={960} y={160} s={40} c="#fff">Y UN QUINTO QUE TODAVÍA NO SE REVELA</Losa>}
+				{t >= l5 && <Losa t={t} at={l5} x={960} y={160} s={40} c="#fff">Y UNA QUINTA QUE TODAVÍA NO SE REVELA</Losa>}
 				{t >= l6 && <Losa t={t} at={l6} x={960} y={960} s={42} c={ORO}>DETECTOR DE PODER: SE MARCA EN VOZ ALTA</Losa>}
 			</div>
 		</AbsoluteFill>
@@ -65,11 +65,11 @@ const Demo: React.FC<{r: number; t: number; at: number; gris: boolean}> = ({r, t
 	const T = 3.6, u = Math.max(0, t - at), v = u % T;
 	const k1 = Math.min(1, Math.max(0, (v - 0.4) / 0.6));
 	let dentroDe: React.ReactNode = null;
-	if (r === 1) { dentroDe = <>{pz('capitan', 2, 2)}{v > 0.9 && <Txt x={bx + 2.6 * c} y={by - 10} s={40} c={ORO} centro borde={9}>ANCLA ECHADA</Txt>}</>; }
-	else if (r === 2) { dentroDe = <>{pz('wn', 3.5, 1.5, {opacity: v % 1.8 < 0.9 ? 0 : 1})}{pz('grumete', v % 1.8 < 0.9 ? 2 : 3.5, v % 1.8 < 0.9 ? 2 : 1.5)}{v > 0.6 && <Txt x={bx + 3 * c} y={by - 10} s={40} c={ORO} centro borde={9}>¡ESTALLA!</Txt>}</>; }
-	else if (r === 3) { dentroDe = <>{pz('contramaestre', 2, 2)}{pz('wn', 3.5, 1.5, {filter: v > 0.9 ? 'drop-shadow(0 0 18px #7fe0ff)' : undefined, opacity: v > 0.9 ? 0.5 : 1})}{v > 1.2 && <Txt x={bx + 2.6 * c} y={by + 1.6 * c} s={40} c={ORO} centro borde={9}>NUDO PUESTO</Txt>}</>; }
-	else if (r === 4) { dentroDe = <>{pz('loro', 2 + k1 * 1.6, 2)}{v > 1.2 && <Txt x={bx + 3.4 * c} y={by - 10} s={40} c={ORO} centro borde={9}>SALVADO</Txt>}</>; }
-	else { dentroDe = <>{pz('cofre', 1.4, 2)}{v > 0.8 && pz('wq', 3.4, 1.6, {opacity: Math.min(1, (v - 0.8) * 3)})}<Escarcha t={v} at={0.9} x={bx + 2.5 * c} y={by + 2.5 * c} col="#eafcff" /></>; }
+	if (r === 1) { dentroDe = <>{pz('as', 2, 2)}{v > 0.9 && <Txt x={bx + 2.6 * c} y={by - 10} s={40} c={ORO} centro borde={9}>AS PLANTADO</Txt>}</>; }
+	else if (r === 2) { dentroDe = <>{pz('wn', 3.5, 1.5, {opacity: v % 1.8 < 0.9 ? 0 : 1})}{pz('sota', v % 1.8 < 0.9 ? 2 : 3.5, v % 1.8 < 0.9 ? 2 : 1.5)}{v > 0.6 && <Txt x={bx + 3 * c} y={by - 10} s={40} c={ORO} centro borde={9}>¡ESTALLA!</Txt>}</>; }
+	else if (r === 3) { dentroDe = <>{pz('caballero', 2, 2)}{pz('wn', 3.5, 1.5, {filter: v > 0.9 ? 'drop-shadow(0 0 18px #7fe0ff)' : undefined, opacity: v > 0.9 ? 0.5 : 1})}{v > 1.2 && <Txt x={bx + 2.6 * c} y={by + 1.6 * c} s={40} c={ORO} centro borde={9}>ENVITE PUESTO</Txt>}</>; }
+	else if (r === 4) { dentroDe = <>{pz('reina', 2 + k1 * 1.6, 2)}{v > 1.2 && <Txt x={bx + 3.4 * c} y={by - 10} s={40} c={ORO} centro borde={9}>SALVADO</Txt>}</>; }
+	else { dentroDe = <>{pz('comodin', 1.4, 2)}{v > 0.8 && pz('wq', 3.4, 1.6, {opacity: Math.min(1, (v - 0.8) * 3)})}<Escarcha t={v} at={0.9} x={bx + 2.5 * c} y={by + 2.5 * c} col="#eafcff" /></>; }
 	return (
 		<>
 			<Casillas x={bx} y={by} c={c} n={5} m={5} gris={gris} />
@@ -88,7 +88,7 @@ export const Ficha: React.FC<{r: number; t: number; at: number; hasta: number}> 
 	/** "reglas" (SU PODER + demo) tiene que durar desde poco despues de la revelacion hasta que empiece a
 	 * sonar "Mi plan": antes dependia de L[1] (la 2a linea de la ronda en guion.txt), pero esa linea no
 	 * siempre es la del plan de la maquina — en varias rondas coincidia casi con "plan" y la demo del poder
-	 * no llegaba a verse nunca (detectado el 8-dic, Piratas). */
+	 * no llegaba a verse nunca (detectado el 8-dic, Baraja). */
 	const reglas = Math.min(rompe + 0.6, plan - 0.6);
 	/** el panel "MI PLAN" no puede quedarse puesto el resto de la escena mientras la narracion pasa a hablar
 	 * del plan de la maquina (pantalla fija detectada el 8-dic junto con el bug de arriba): en cuanto empieza
@@ -157,7 +157,7 @@ export const Fin: React.FC<{r: number; t: number; at: number; hasta: number}> = 
 			<div style={camara(t, densifica([[corte, 960, 540, 1.08], [corte + 0.4, 960, 540, 1], [hasta, 960, 540, 1.05]]))}>
 				<Rama x={210} y={230} w={1500} h={640} r={50}>
 					{[0, 1].map((l) => <React.Fragment key={l}>
-						<Txt x={360 + l * 790} y={56} s={46} centro borde={10} c={l ? '#ff9aa6' : ORO}>{l ? 'MÁQUINA' : 'PIRATAS'}</Txt>
+						<Txt x={360 + l * 790} y={56} s={46} centro borde={10} c={l ? '#ff9aa6' : ORO}>{l ? 'MÁQUINA' : 'BARAJA'}</Txt>
 						<Txt x={360 + l * 790} y={430} s={170} centro borde={24} st={{scale: `${marc[l] !== ant[l] && t >= sube ? 1 + Math.max(0, 0.5 - (t - sube)) : 1}`}}>{t >= sube ? marc[l] : ant[l]}</Txt>
 						<div style={{position: 'absolute', left: 90 + l * 790, top: 160, width: 540, display: 'flex', flexWrap: 'wrap', gap: 12}}>
 							{Array.from({length: 6}).map((_, i) => <svg key={i} viewBox="0 0 100 100" width={56} height={56} style={{opacity: i < (t >= sube ? marc[l] : ant[l]) ? 1 : 0.22}}>
@@ -175,7 +175,7 @@ export const Fin: React.FC<{r: number; t: number; at: number; hasta: number}> = 
 };
 
 // ---------- el asalto final: revelacion de los cuatro piratas visibles (el quinto, el cofre, se revela DENTRO de la partida) ----------
-const CUATRO = ['capitan', 'grumete', 'contramaestre', 'loro'];
+const CUATRO = ['as', 'sota', 'caballero', 'reina'];
 export const Todas: React.FC<{t: number; at: number; hasta: number}> = ({t, at, hasta}) => {
 	const L = lineasDe(6, 'todas');
 	const plan = frase(L, (x) => x.includes('Mi plan'));
@@ -208,8 +208,8 @@ export const Todas: React.FC<{t: number; at: number; hasta: number}> = ({t, at, 
 export const Victoria: React.FC<{t: number; at: number}> = ({t, at}) => {
 	const L = lineasDe(6, 'victoria');
 	const preg = frase(L, (x) => x.startsWith('¿Qué personaje'));
-	/** el quinto pirata real es el Cofre (el rey disfrazado), no el 'hada' de la tanda nordica anterior (8-dic) */
-	const CINCO = [...CUATRO, 'cofre'];
+	/** el quinto personaje real es El Comodín (el rey disfrazado) */
+	const CINCO = [...CUATRO, 'comodin'];
 	return (
 		<AbsoluteFill>
 			<Cielo t={t} />
@@ -217,7 +217,7 @@ export const Victoria: React.FC<{t: number; at: number}> = ({t, at}) => {
 			<div style={camara(t, densifica([[at, 960, 540, 1.12], [at + 2.0, 960, 460, 1.0], [at + 5.5, 960, 540, 1.06]]))}>
 			{t < preg - 0.15 && <>
 				{CINCO.map((k, i) => <Ilustracion key={k} k={k} x={60 + i * 285} y={560 - Math.abs(Math.sin(t * 3.4 + i)) * 40} s={290} st={{scale: `${pop(t, at + 0.2 + i * 0.1)}`}} />)}
-				<Losa t={t} at={at + 0.3} x={960} y={70} s={66} c={ORO}>GANA EL BARCO FANTASMA</Losa>
+				<Losa t={t} at={at + 0.3} x={960} y={70} s={66} c={ORO}>GANA LA BARAJA MALDITA</Losa>
 				<Losa t={t} at={at + 2.0} x={960} y={330} s={160} c="#fff">6 – 0</Losa>
 			</>}
 			{t >= preg - 0.15 && <>
